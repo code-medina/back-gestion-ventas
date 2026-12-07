@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service.js";
-import { RegisterSchema } from "./auth.schema.js";
+import { LoginSchema, RegisterSchema } from "./auth.schema.js";
 type AuthServiceType = typeof authService;
 export class AuthController {
     constructor(private authServiceType: AuthServiceType) {
@@ -8,8 +8,9 @@ export class AuthController {
     }
     async login(req: Request, res: Response, next: NextFunction) {
         try {
-            await this.authServiceType.login(req.body);
-            return res.status(200).json({success:true,message:"Login ok"})
+            const data = LoginSchema.parse(req.body)
+            const { access, refresh } = await this.authServiceType.login(data);
+            return res.status(200).json({ success: true, message: "Login ok",token:access})
         } catch (error) {
             next(error)
         }
