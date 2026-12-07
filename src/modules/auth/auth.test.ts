@@ -78,4 +78,77 @@ describe("AuthController", () => {
 
     })
 
+    it("Register, debe dar ok", async () => {
+
+        //arrange
+        const validateBody = {
+            email: 'nuevo@mail.com',
+            password: 'Password123!',
+            name: 'Juan', // Ajusta según tu RegisterSchema
+        };
+        req.body = validateBody
+
+        const data = {
+            email: validateBody.email,
+            id: "1",
+            name: validateBody.name,
+            isActive: false,
+            password: "123",
+            role: "SELLER" as const,
+            createdAt: new Date(),
+            updatedAt: new Date()
+        };
+        authMockService.register.mockResolvedValue(data)
+        //act
+        await controller.register(req as Request, res as Response, next);
+
+        //assert
+        expect(authMockService.register).toHaveBeenCalledWith(req.body);
+
+        expect(res.json).toHaveBeenCalledWith({
+            success: true,
+            message: 'Register ok',
+            data
+        });
+
+        expect(res.status).toHaveBeenCalled();
+
+        expect(next).not.toHaveBeenCalled();
+
+    })
+
+    it("Register, debe fallar validacion de password antes de llamar a servicio ", async () => {
+
+        //arrange
+        const validateBody = {
+            email: 'nuevo@mail.com',
+            password: 'Passwor',
+            name: 'Juan', // Ajusta según tu RegisterSchema
+        };
+        req.body = validateBody
+
+        const data = {
+            email: validateBody.email,
+            id: "1",
+            name: validateBody.name,
+            isActive: false,
+            password: "123",
+            role: "SELLER" as const,
+            createdAt: new Date(),
+            updatedAt: new Date()
+        };
+        //act
+        await controller.register(req as Request, res as Response, next);
+
+        //assert
+        expect(authMockService.register).not.toHaveBeenCalledWith(req.body);
+
+        expect(res.json).not.toHaveBeenCalled();
+
+        expect(res.status).not.toHaveBeenCalled();
+
+        expect(next).toHaveBeenCalled();
+
+    })
+
 })
